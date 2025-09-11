@@ -1,0 +1,36 @@
+import '../../../../core/network/api_client.dart';
+import '../models/product_model.dart';
+
+abstract class ProductRemoteDataSource {
+  Future<List<ProductModel>> fetchProducts();
+  Future<ProductModel> fetchProductById(int id);
+}
+
+class ProductRemoteDataSourceImpl implements ProductRemoteDataSource {
+  ProductRemoteDataSourceImpl(this._apiClient);
+
+  final ApiClient _apiClient;
+
+  @override
+  Future<List<ProductModel>> fetchProducts() async {
+    final dynamic data = await _apiClient.get<dynamic>('/products');
+    if (data is List) {
+      return data
+          .whereType<Map<String, dynamic>>()
+          .map<ProductModel>((e) => ProductModel.fromJson(e))
+          .toList(growable: false);
+    }
+    return const <ProductModel>[];
+  }
+
+  @override
+  Future<ProductModel> fetchProductById(int id) async {
+    final dynamic data = await _apiClient.get<dynamic>(
+      '/products/' + id.toString(),
+    );
+    if (data is Map<String, dynamic>) {
+      return ProductModel.fromJson(data);
+    }
+    throw StateError('Invalid response for product id ' + id.toString());
+  }
+}
