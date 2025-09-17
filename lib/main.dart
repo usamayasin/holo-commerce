@@ -1,4 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import 'core/network/api_client.dart';
+import 'features/product_list/data/datasources/product_remote_data_source.dart';
+import 'features/product_list/data/repositories/product_repository_impl.dart';
+import 'features/product_list/domain/usecases/get_products.dart';
+import 'features/product_list/presentation/bloc/product_list_bloc.dart';
 
 void main() {
   runApp(const MainApp());
@@ -9,10 +17,16 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: Text('Hello World!'),
+    return ProviderScope(
+      child: BlocProvider(
+        create:
+            (context) => ProductListBloc(
+              GetProducts(
+                ProductRepositoryImpl(ProductRemoteDataSourceImpl(ApiClient())),
+              ),
+            ),
+        child: const MaterialApp(
+          home: Scaffold(body: Center(child: Text('Hello World!'))),
         ),
       ),
     );

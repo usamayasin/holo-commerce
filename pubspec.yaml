@@ -12,6 +12,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_riverpod:
+  flutter_bloc:
   dio:
   json_annotation:
   shared_preferences:
