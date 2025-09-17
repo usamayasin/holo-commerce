@@ -6,14 +6,69 @@ import '../../domain/entities/product.dart';
 import '../bloc/product_list_bloc.dart';
 import '../bloc/product_list_state.dart';
 import 'product_details_screen.dart';
+import '../../../cart/presentation/screens/cart_screen.dart';
+import '../../../cart/presentation/bloc/cart_bloc.dart';
+import '../../../cart/presentation/bloc/cart_state.dart';
 
 class ProductListScreen extends StatelessWidget {
   const ProductListScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // Load cart and products when screen loads
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<CartBloc>().loadCart();
+      context.read<ProductListBloc>().fetch();
+    });
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Products'), centerTitle: true),
+      appBar: AppBar(
+        title: const Text('Products'),
+        centerTitle: true,
+        actions: [
+          BlocBuilder<CartBloc, CartState>(
+            builder: (context, state) {
+              int itemCount = 0;
+              if (state is CartLoaded) {
+                itemCount = state.totalItems;
+              }
+              return Stack(
+                children: [
+                  IconButton(
+                    onPressed: () => _navigateToCart(context),
+                    icon: const Icon(Icons.shopping_cart),
+                  ),
+                  if (itemCount > 0)
+                    Positioned(
+                      right: 8,
+                      top: 8,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Colors.red,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        constraints: const BoxConstraints(
+                          minWidth: 20,
+                          minHeight: 20,
+                        ),
+                        child: Text(
+                          '$itemCount',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
       body: BlocBuilder<ProductListBloc, ProductListState>(
         builder: (context, state) {
           if (state is ProductListLoading) {
@@ -46,7 +101,7 @@ class ProductListScreen extends StatelessWidget {
 
           if (state is ProductListLoaded) {
             if (state.products.isEmpty) {
-              return const Center(child: Text('No products available'));
+              return _buildEmptyProductsState(context);
             }
 
             return ListView.builder(
@@ -79,6 +134,73 @@ class ProductListScreen extends StatelessWidget {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => ProductDetailsScreen(productId: productId),
+      ),
+    );
+  }
+
+  void _navigateToCart(BuildContext context) {
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => const CartScreen()));
+  }
+
+  Widget _buildEmptyProductsState(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.grey[100],
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.inventory_2_outlined,
+                size: 64,
+                color: Colors.grey[400],
+              ),
+            ),
+            const SizedBox(height: 24),
+            Text(
+              'No Products Available',
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: Colors.grey[600],
+              ),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Check your internet connection or try again later',
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: Colors.grey[500]),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 32),
+            ElevatedButton.icon(
+              onPressed: () {
+                context.read<ProductListBloc>().fetch();
+              },
+              icon: const Icon(Icons.refresh),
+              label: const Text('Retry'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.blue[600],
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

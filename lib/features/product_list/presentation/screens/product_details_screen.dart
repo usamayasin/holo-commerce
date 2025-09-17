@@ -10,6 +10,7 @@ import '../../data/providers.dart';
 import '../../../product_details/presentation/bloc/product_details_bloc.dart';
 import '../../../product_details/presentation/bloc/product_details_state.dart';
 import '../../../product_details/domain/usecases/get_product_details.dart';
+import '../../../cart/presentation/bloc/cart_bloc.dart';
 
 class ProductDetailsScreen extends StatelessWidget {
   const ProductDetailsScreen({super.key, required this.productId});
@@ -406,6 +407,9 @@ class ProductDetailsScreen extends StatelessWidget {
   }
 
   void _showAddToCartDialog(BuildContext context, Product product) {
+    // Add item to cart
+    context.read<CartBloc>().addItem(product, 1);
+
     showDialog(
       context: context,
       builder:
@@ -413,7 +417,7 @@ class ProductDetailsScreen extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
             ),
-            title: const Text('Add to Cart'),
+            title: const Text('Added to Cart'),
             content: Text('${product.title} has been added to your cart!'),
             actions: [
               TextButton(
