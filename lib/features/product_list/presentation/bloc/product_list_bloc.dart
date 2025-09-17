@@ -31,4 +31,3 @@ class ProductListBloc extends Bloc<ProductListEvent, ProductListState> {
     add(FetchProducts());
   }
 }
-

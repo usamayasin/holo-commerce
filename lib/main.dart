@@ -7,6 +7,7 @@ import 'features/product_list/data/datasources/product_remote_data_source.dart';
 import 'features/product_list/data/repositories/product_repository_impl.dart';
 import 'features/product_list/domain/usecases/get_products.dart';
 import 'features/product_list/presentation/bloc/product_list_bloc.dart';
+import 'features/product_list/presentation/screens/product_list_screen.dart';
 
 void main() {
   runApp(const MainApp());
@@ -25,9 +26,7 @@ class MainApp extends StatelessWidget {
                 ProductRepositoryImpl(ProductRemoteDataSourceImpl(ApiClient())),
               ),
             ),
-        child: const MaterialApp(
-          home: Scaffold(body: Center(child: Text('Hello World!'))),
-        ),
+        child: const MaterialApp(home: ProductListScreen()),
       ),
     );
   }

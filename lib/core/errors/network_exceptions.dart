@@ -26,10 +26,10 @@ class NetworkExceptions {
         case DioExceptionType.connectionError:
           return const Failure('Network connection error', code: 'network');
         case DioExceptionType.unknown:
-          return const Failure('Unexpected error', code: 'unknown');
+          return Failure('Unexpected error: ${error.message}', code: 'unknown');
       }
     }
-    return const Failure('Unexpected error', code: 'unknown');
+    return Failure('Unexpected error: $error', code: 'unknown');
   }
 
   static String? _extractMessage(Response<dynamic>? response) {
