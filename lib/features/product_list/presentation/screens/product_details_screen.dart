@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:shimmer/shimmer.dart';
-
+import '../../../../core/widgets/shimmer_loading.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/entities/product.dart';
@@ -28,11 +27,15 @@ class ProductDetailsScreen extends StatelessWidget {
                   ProductDetailsBloc(GetProductDetails(repository))
                     ..fetchProductDetails(productId),
           child: Scaffold(
-            backgroundColor: Colors.grey[50],
+            appBar: AppBar(
+              title: const Text('Product Details'),
+              centerTitle: true,
+              automaticallyImplyLeading: true,
+            ),
             body: BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
               builder: (context, state) {
                 if (state is ProductDetailsLoading) {
-                  return _buildShimmerLoading();
+                  return _buildShimmerLoading(context);
                 }
 
                 if (state is ProductDetailsError) {
@@ -52,20 +55,23 @@ class ProductDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildShimmerLoading() {
+  Widget _buildShimmerLoading(BuildContext context) {
     return CustomScrollView(
       slivers: [
         SliverAppBar(
           expandedHeight: 300,
           pinned: true,
+          automaticallyImplyLeading: false,
           flexibleSpace: FlexibleSpaceBar(
-            background: Shimmer.fromColors(
-              baseColor: Colors.grey[300]!,
-              highlightColor: Colors.grey[100]!,
+            background: ShimmerLoading(
               child: Container(
-                color: Colors.grey[300],
-                child: const Center(
-                  child: Icon(Icons.image, size: 100, color: Colors.white),
+                color: Theme.of(context).colorScheme.surfaceVariant,
+                child: Center(
+                  child: Icon(
+                    Icons.image,
+                    size: 100,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ),
@@ -77,79 +83,67 @@ class ProductDetailsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Shimmer.fromColors(
-                  baseColor: Colors.grey[300]!,
-                  highlightColor: Colors.grey[100]!,
+                ShimmerLoading(
                   child: Container(
                     height: 24,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: Colors.grey[300],
+                      color: Theme.of(context).colorScheme.surfaceVariant,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
                 ),
                 const SizedBox(height: 8),
-                Shimmer.fromColors(
-                  baseColor: Colors.grey[300]!,
-                  highlightColor: Colors.grey[100]!,
+                ShimmerLoading(
                   child: Container(
                     height: 20,
                     width: 120,
                     decoration: BoxDecoration(
-                      color: Colors.grey[300],
+                      color: Theme.of(context).colorScheme.surfaceVariant,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
                 ),
                 const SizedBox(height: 16),
-                Shimmer.fromColors(
-                  baseColor: Colors.grey[300]!,
-                  highlightColor: Colors.grey[100]!,
+                ShimmerLoading(
                   child: Container(
                     height: 32,
                     width: 100,
                     decoration: BoxDecoration(
-                      color: Colors.grey[300],
+                      color: Theme.of(context).colorScheme.surfaceVariant,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
                 ),
                 const SizedBox(height: 24),
-                Shimmer.fromColors(
-                  baseColor: Colors.grey[300]!,
-                  highlightColor: Colors.grey[100]!,
+                ShimmerLoading(
                   child: Container(
                     height: 16,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: Colors.grey[300],
+                      color: Theme.of(context).colorScheme.surfaceVariant,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
                 ),
                 const SizedBox(height: 8),
-                Shimmer.fromColors(
-                  baseColor: Colors.grey[300]!,
-                  highlightColor: Colors.grey[100]!,
+                ShimmerLoading(
                   child: Container(
                     height: 16,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: Colors.grey[300],
+                      color: Theme.of(context).colorScheme.surfaceVariant,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
                 ),
                 const SizedBox(height: 8),
-                Shimmer.fromColors(
-                  baseColor: Colors.grey[300]!,
-                  highlightColor: Colors.grey[100]!,
+                ShimmerLoading(
                   child: Container(
                     height: 16,
                     width: 200,
                     decoration: BoxDecoration(
-                      color: Colors.grey[300],
+                      color: Theme.of(context).colorScheme.surfaceVariant,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -179,13 +173,13 @@ class ProductDetailsScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.red[50],
+                  color: Theme.of(context).colorScheme.errorContainer,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.error_outline,
                   size: 64,
-                  color: Colors.red[400],
+                  color: Theme.of(context).colorScheme.error,
                 ),
               ),
               const SizedBox(height: 24),
@@ -199,9 +193,9 @@ class ProductDetailsScreen extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 state.failure.message,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 32),
@@ -216,8 +210,8 @@ class ProductDetailsScreen extends StatelessWidget {
                   icon: const Icon(Icons.refresh),
                   label: const Text('Try Again'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.blue[600],
-                    foregroundColor: Colors.white,
+                    backgroundColor: Theme.of(context).colorScheme.primary,
+                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -238,6 +232,7 @@ class ProductDetailsScreen extends StatelessWidget {
         SliverAppBar(
           expandedHeight: 300,
           pinned: true,
+          automaticallyImplyLeading: false,
           flexibleSpace: FlexibleSpaceBar(
             background: Hero(
               tag: 'product_image_${product.id}',
@@ -259,13 +254,11 @@ class ProductDetailsScreen extends StatelessWidget {
               ),
             ),
           ),
-          backgroundColor: Colors.white,
-          foregroundColor: Colors.black,
         ),
         SliverToBoxAdapter(
           child: Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
               borderRadius: BorderRadius.only(
                 topLeft: Radius.circular(24),
                 topRight: Radius.circular(24),
@@ -283,14 +276,16 @@ class ProductDetailsScreen extends StatelessWidget {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.blue[50],
+                      color: Theme.of(context).colorScheme.primaryContainer,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.blue[200]!),
+                      border: Border.all(
+                        color: Theme.of(context).colorScheme.outline,
+                      ),
                     ),
                     child: Text(
                       product.category.toUpperCase(),
                       style: TextStyle(
-                        color: Colors.blue[700],
+                        color: Theme.of(context).colorScheme.onPrimaryContainer,
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 0.5,
@@ -317,7 +312,7 @@ class ProductDetailsScreen extends StatelessWidget {
                         style: Theme.of(
                           context,
                         ).textTheme.headlineMedium?.copyWith(
-                          color: Colors.green[600],
+                          color: Theme.of(context).colorScheme.primary,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -328,7 +323,8 @@ class ProductDetailsScreen extends StatelessWidget {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.orange[50],
+                          color:
+                              Theme.of(context).colorScheme.secondaryContainer,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Row(
@@ -336,14 +332,20 @@ class ProductDetailsScreen extends StatelessWidget {
                           children: [
                             Icon(
                               Icons.star,
-                              color: Colors.orange[600],
+                              color:
+                                  Theme.of(
+                                    context,
+                                  ).colorScheme.onSecondaryContainer,
                               size: 16,
                             ),
                             const SizedBox(width: 4),
                             Text(
                               '${product.rating.rate} (${product.rating.count})',
                               style: TextStyle(
-                                color: Colors.orange[700],
+                                color:
+                                    Theme.of(
+                                      context,
+                                    ).colorScheme.onSecondaryContainer,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 12,
                               ),
@@ -366,7 +368,7 @@ class ProductDetailsScreen extends StatelessWidget {
                   Text(
                     product.description,
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: Colors.grey[700],
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                       height: 1.5,
                     ),
                   ),
@@ -382,8 +384,9 @@ class ProductDetailsScreen extends StatelessWidget {
                       icon: const Icon(Icons.shopping_cart),
                       label: const Text('Add to Cart'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue[600],
-                        foregroundColor: Colors.white,
+                        backgroundColor: Theme.of(context).colorScheme.primary,
+                        foregroundColor:
+                            Theme.of(context).colorScheme.onPrimary,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),

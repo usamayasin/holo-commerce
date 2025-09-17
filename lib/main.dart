@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:provider/provider.dart' as provider;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/network/api_client.dart';
@@ -10,9 +11,14 @@ import 'features/product_list/data/repositories/product_repository_impl.dart';
 import 'features/product_list/domain/usecases/get_products.dart';
 import 'features/product_list/presentation/bloc/product_list_bloc.dart';
 import 'features/product_list/presentation/screens/product_list_screen.dart';
+import 'features/product_details/domain/usecases/get_product_details.dart';
+import 'features/product_details/presentation/bloc/product_details_bloc.dart';
+import 'features/product_list/presentation/screens/product_details_screen.dart';
 import 'features/cart/data/providers.dart';
 import 'features/cart/presentation/bloc/cart_bloc.dart';
 import 'features/cart/data/repositories/cart_repository_impl.dart';
+import 'features/cart/presentation/screens/cart_screen.dart';
+import 'core/theme/theme_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -38,35 +44,92 @@ class MainApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ProviderScope(
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-      child: MultiBlocProvider(
-        providers: [
-          BlocProvider(
-            create: (context) {
-              // Create the repository manually since we can't use ref here
-              final apiClient = ApiClient();
-              final remoteDataSource = ProductRemoteDataSourceImpl(apiClient);
-              final localDataSource = ProductLocalDataSourceImpl(prefs);
-              final repository = ProductRepositoryImpl(
-                remoteDataSource,
-                localDataSource,
-              );
-              final getProducts = GetProducts(repository);
-              return ProductListBloc(getProducts);
-            },
-          ),
-          BlocProvider(
-            create: (context) => CartBloc(CartRepositoryImpl(prefs)),
-          ),
-        ],
-        child: MaterialApp(
-          home: SplashScreen(
-            onInitializationComplete: () {
-              // Cart will be loaded when ProductListScreen builds
-            },
-          ),
+      child: provider.ChangeNotifierProvider(
+        create: (context) => ThemeService(prefs),
+        child: provider.Consumer<ThemeService>(
+          builder: (context, themeService, child) {
+            return MultiBlocProvider(
+              providers: [
+                BlocProvider(
+                  create: (context) {
+                    // Create the repository manually since we can't use ref here
+                    final apiClient = ApiClient();
+                    final remoteDataSource = ProductRemoteDataSourceImpl(
+                      apiClient,
+                    );
+                    final localDataSource = ProductLocalDataSourceImpl(prefs);
+                    final repository = ProductRepositoryImpl(
+                      remoteDataSource,
+                      localDataSource,
+                    );
+                    final getProducts = GetProducts(repository);
+                    return ProductListBloc(getProducts);
+                  },
+                ),
+                BlocProvider(
+                  create: (context) {
+                    final apiClient = ApiClient();
+                    final remoteDataSource = ProductRemoteDataSourceImpl(
+                      apiClient,
+                    );
+                    final localDataSource = ProductLocalDataSourceImpl(prefs);
+                    final repository = ProductRepositoryImpl(
+                      remoteDataSource,
+                      localDataSource,
+                    );
+                    final getProductDetails = GetProductDetails(repository);
+                    return ProductDetailsBloc(getProductDetails);
+                  },
+                ),
+                BlocProvider(
+                  create: (context) => CartBloc(CartRepositoryImpl(prefs)),
+                ),
+              ],
+              child: MaterialApp(
+                title: 'Holo Commerce',
+                theme: AppThemes.lightTheme,
+                darkTheme: AppThemes.darkTheme,
+                themeMode: themeService.themeMode,
+                initialRoute: '/splash',
+                onGenerateRoute: _generateRoute,
+              ),
+            );
+          },
         ),
       ),
     );
+  }
+}
+
+// Route generation function
+Route<dynamic> _generateRoute(RouteSettings settings) {
+  switch (settings.name) {
+    case '/splash':
+      return MaterialPageRoute(
+        builder:
+            (context) => SplashScreen(
+              onInitializationComplete: () {
+                Navigator.of(context).pushReplacementNamed('/products');
+              },
+            ),
+      );
+    case '/products':
+      return MaterialPageRoute(builder: (context) => const ProductListScreen());
+    case '/details':
+      final args = settings.arguments as Map<String, dynamic>?;
+      final productId = args?['id'] as int?;
+      if (productId == null) {
+        return MaterialPageRoute(
+          builder: (context) => const ProductListScreen(),
+        );
+      }
+      return MaterialPageRoute(
+        builder: (context) => ProductDetailsScreen(productId: productId),
+      );
+    case '/cart':
+      return MaterialPageRoute(builder: (context) => const CartScreen());
+    default:
+      return MaterialPageRoute(builder: (context) => const ProductListScreen());
   }
 }
 
@@ -92,9 +155,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
     if (mounted) {
       widget.onInitializationComplete();
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => const ProductListScreen()),
-      );
+      Navigator.of(context).pushReplacementNamed('/products');
     }
   }
 

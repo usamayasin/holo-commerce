@@ -12,14 +12,7 @@ class CartScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[50],
-      appBar: AppBar(
-        title: const Text('Shopping Cart'),
-        centerTitle: true,
-        backgroundColor: Colors.white,
-        elevation: 0,
-        foregroundColor: Colors.black,
-      ),
+      appBar: AppBar(title: const Text('Shopping Cart'), centerTitle: true),
       body: BlocBuilder<CartBloc, CartState>(
         builder: (context, state) {
           if (state is CartLoading) {
@@ -66,13 +59,13 @@ class CartScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.red[50],
+                color: Theme.of(context).colorScheme.errorContainer,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.error_outline,
                 size: 64,
-                color: Colors.red[400],
+                color: Theme.of(context).colorScheme.error,
               ),
             ),
             const SizedBox(height: 24),
@@ -86,9 +79,9 @@ class CartScreen extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               state.failure.message,
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: Colors.grey[600]),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 32),
@@ -99,8 +92,8 @@ class CartScreen extends StatelessWidget {
               icon: const Icon(Icons.refresh),
               label: const Text('Try Again'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue[600],
-                foregroundColor: Colors.white,
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                foregroundColor: Theme.of(context).colorScheme.onPrimary,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,
                   vertical: 12,
@@ -126,13 +119,13 @@ class CartScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.grey[100],
+                color: Theme.of(context).colorScheme.surfaceVariant,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.shopping_cart_outlined,
                 size: 64,
-                color: Colors.grey[400],
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: 24),
@@ -140,16 +133,16 @@ class CartScreen extends StatelessWidget {
               'Your cart is empty',
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
-                color: Colors.grey[600],
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
               'Add some products to get started',
-              style: Theme.of(
-                context,
-              ).textTheme.bodyMedium?.copyWith(color: Colors.grey[500]),
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
               textAlign: TextAlign.center,
             ),
           ],
@@ -201,15 +194,21 @@ class CartScreen extends StatelessWidget {
                     (context, url) => Container(
                       width: 80,
                       height: 80,
-                      color: Colors.grey[300],
-                      child: const Icon(Icons.image),
+                      color: Theme.of(context).colorScheme.surfaceVariant,
+                      child: Icon(
+                        Icons.image,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                 errorWidget:
                     (context, url, error) => Container(
                       width: 80,
                       height: 80,
-                      color: Colors.grey[300],
-                      child: const Icon(Icons.error),
+                      color: Theme.of(context).colorScheme.surfaceVariant,
+                      child: Icon(
+                        Icons.error,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
               ),
             ),
@@ -232,14 +231,17 @@ class CartScreen extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     cartItem.product.category,
-                    style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     '\$${cartItem.product.price.toStringAsFixed(2)}',
                     style: TextStyle(
                       fontSize: 14,
-                      color: Colors.green[600],
+                      color: Theme.of(context).colorScheme.primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -254,10 +256,10 @@ class CartScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   '\$${cartItem.totalPrice.toStringAsFixed(2)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Colors.blue,
+                    color: Theme.of(context).colorScheme.primary,
                   ),
                 ),
               ],
@@ -271,7 +273,7 @@ class CartScreen extends StatelessWidget {
   Widget _buildQuantityControls(BuildContext context, CartItem cartItem) {
     return Container(
       decoration: BoxDecoration(
-        border: Border.all(color: Colors.grey[300]!),
+        border: Border.all(color: Theme.of(context).colorScheme.outline),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -295,7 +297,9 @@ class CartScreen extends StatelessWidget {
               height: 32,
               decoration: BoxDecoration(
                 color:
-                    cartItem.quantity > 1 ? Colors.grey[100] : Colors.red[50],
+                    cartItem.quantity > 1
+                        ? Theme.of(context).colorScheme.surfaceVariant
+                        : Theme.of(context).colorScheme.errorContainer,
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(8),
                   bottomLeft: Radius.circular(8),
@@ -305,7 +309,9 @@ class CartScreen extends StatelessWidget {
                 cartItem.quantity > 1 ? Icons.remove : Icons.delete_outline,
                 size: 16,
                 color:
-                    cartItem.quantity > 1 ? Colors.grey[600] : Colors.red[600],
+                    cartItem.quantity > 1
+                        ? Theme.of(context).colorScheme.onSurfaceVariant
+                        : Theme.of(context).colorScheme.error,
               ),
             ),
           ),
@@ -315,9 +321,11 @@ class CartScreen extends StatelessWidget {
             width: 40,
             height: 32,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).colorScheme.surface,
               border: Border.symmetric(
-                vertical: BorderSide(color: Colors.grey[300]!),
+                vertical: BorderSide(
+                  color: Theme.of(context).colorScheme.outline,
+                ),
               ),
             ),
             child: Center(
@@ -346,13 +354,17 @@ class CartScreen extends StatelessWidget {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: Colors.grey[100],
+                color: Theme.of(context).colorScheme.surfaceVariant,
                 borderRadius: const BorderRadius.only(
                   topRight: Radius.circular(8),
                   bottomRight: Radius.circular(8),
                 ),
               ),
-              child: Icon(Icons.add, size: 16, color: Colors.grey[600]),
+              child: Icon(
+                Icons.add,
+                size: 16,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
         ],
@@ -364,10 +376,10 @@ class CartScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).colorScheme.surface,
         boxShadow: [
           BoxShadow(
-            color: Colors.grey.withOpacity(0.1),
+            color: Theme.of(context).colorScheme.shadow.withOpacity(0.1),
             spreadRadius: 1,
             blurRadius: 10,
             offset: const Offset(0, -2),
@@ -389,7 +401,7 @@ class CartScreen extends StatelessWidget {
                 '${state.totalItems}',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: Colors.blue[600],
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
             ],
@@ -408,7 +420,7 @@ class CartScreen extends StatelessWidget {
                 '\$${state.totalPrice.toStringAsFixed(2)}',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.bold,
-                  color: Colors.green[600],
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ),
             ],
@@ -421,8 +433,8 @@ class CartScreen extends StatelessWidget {
               icon: const Icon(Icons.payment),
               label: const Text('Checkout'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green[600],
-                foregroundColor: Colors.white,
+                backgroundColor: Theme.of(context).colorScheme.primary,
+                foregroundColor: Theme.of(context).colorScheme.onPrimary,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
