@@ -29,7 +29,6 @@ class CartRepositoryImpl implements CartRepository {
           )
           .toList();
     } catch (e) {
-      print('Error loading cart: $e');
       // Clear corrupted data
       try {
         await _prefs.remove(_cartKey);
@@ -59,7 +58,6 @@ class CartRepositoryImpl implements CartRepository {
 
       await _saveCartItems(cartItems);
     } catch (e) {
-      print('Error adding to cart: $e');
       rethrow;
     }
   }
@@ -71,7 +69,6 @@ class CartRepositoryImpl implements CartRepository {
       cartItems.removeWhere((item) => item.product.id == productId);
       await _saveCartItems(cartItems);
     } catch (e) {
-      print('Error removing from cart: $e');
       rethrow;
     }
   }
@@ -96,7 +93,6 @@ class CartRepositoryImpl implements CartRepository {
         await _saveCartItems(cartItems);
       }
     } catch (e) {
-      print('Error updating quantity: $e');
       rethrow;
     }
   }
@@ -106,7 +102,6 @@ class CartRepositoryImpl implements CartRepository {
     try {
       await _prefs.remove(_cartKey);
     } catch (e) {
-      print('Error clearing cart: $e');
       rethrow;
     }
   }
@@ -120,7 +115,6 @@ class CartRepositoryImpl implements CartRepository {
       );
       await _prefs.setString(_cartKey, cartJson);
     } catch (e) {
-      print('Error saving cart: $e');
       rethrow;
     }
   }

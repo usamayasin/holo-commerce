@@ -19,15 +19,11 @@ class ProductDetailsBloc
   ) async {
     emit(ProductDetailsLoading());
     try {
-      print('Fetching product details for ID: ${event.id}');
       final product = await _getProductDetails.call(event.id);
-      print('Fetched product: ${product.title}');
       emit(ProductDetailsLoaded(product));
     } on Failure catch (failure) {
-      print('Failure: ${failure.message}');
       emit(ProductDetailsError(failure));
     } catch (e) {
-      print('Unexpected error: $e');
       emit(ProductDetailsError(Failure(e.toString())));
     }
   }

@@ -24,11 +24,9 @@ class ProductRepositoryImpl implements ProductRepository {
       return products;
     } on Failure {
       // If remote fails, try to get cached products
-      print('Remote fetch failed, trying cached products...');
       return await getCachedProducts();
     } on Object catch (e) {
       // If it's a network error, try cached products
-      print('Network error, trying cached products...');
       try {
         return await getCachedProducts();
       } catch (_) {
@@ -56,7 +54,6 @@ class ProductRepositoryImpl implements ProductRepository {
       final models = await _local.getCachedProducts();
       return models.map((m) => m.toDomain()).toList(growable: false);
     } catch (e) {
-      print('Error loading cached products: $e');
       return [];
     }
   }

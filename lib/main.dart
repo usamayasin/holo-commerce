@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:provider/provider.dart' as provider;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -14,7 +13,6 @@ import 'features/product_list/presentation/screens/product_list_screen.dart';
 import 'features/product_details/domain/usecases/get_product_details.dart';
 import 'features/product_details/presentation/bloc/product_details_bloc.dart';
 import 'features/product_list/presentation/screens/product_details_screen.dart';
-import 'features/cart/data/providers.dart';
 import 'features/cart/presentation/bloc/cart_bloc.dart';
 import 'features/cart/data/repositories/cart_repository_impl.dart';
 import 'features/cart/presentation/screens/cart_screen.dart';
@@ -31,7 +29,6 @@ void main() async {
     runApp(MainApp(prefs: prefs));
   } catch (e) {
     // Fallback if SharedPreferences fails to initialize
-    print('Error initializing SharedPreferences: $e');
     runApp(const ErrorApp());
   }
 }
@@ -43,60 +40,57 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-      child: provider.ChangeNotifierProvider(
-        create: (context) => ThemeService(prefs),
-        child: provider.Consumer<ThemeService>(
-          builder: (context, themeService, child) {
-            return MultiBlocProvider(
-              providers: [
-                BlocProvider(
-                  create: (context) {
-                    // Create the repository manually since we can't use ref here
-                    final apiClient = ApiClient();
-                    final remoteDataSource = ProductRemoteDataSourceImpl(
-                      apiClient,
-                    );
-                    final localDataSource = ProductLocalDataSourceImpl(prefs);
-                    final repository = ProductRepositoryImpl(
-                      remoteDataSource,
-                      localDataSource,
-                    );
-                    final getProducts = GetProducts(repository);
-                    return ProductListBloc(getProducts);
-                  },
-                ),
-                BlocProvider(
-                  create: (context) {
-                    final apiClient = ApiClient();
-                    final remoteDataSource = ProductRemoteDataSourceImpl(
-                      apiClient,
-                    );
-                    final localDataSource = ProductLocalDataSourceImpl(prefs);
-                    final repository = ProductRepositoryImpl(
-                      remoteDataSource,
-                      localDataSource,
-                    );
-                    final getProductDetails = GetProductDetails(repository);
-                    return ProductDetailsBloc(getProductDetails);
-                  },
-                ),
-                BlocProvider(
-                  create: (context) => CartBloc(CartRepositoryImpl(prefs)),
-                ),
-              ],
-              child: MaterialApp(
-                title: 'Holo Commerce',
-                theme: AppThemes.lightTheme,
-                darkTheme: AppThemes.darkTheme,
-                themeMode: themeService.themeMode,
-                initialRoute: '/splash',
-                onGenerateRoute: _generateRoute,
+    return provider.ChangeNotifierProvider(
+      create: (context) => ThemeService(prefs),
+      child: provider.Consumer<ThemeService>(
+        builder: (context, themeService, child) {
+          return MultiBlocProvider(
+            providers: [
+              BlocProvider(
+                create: (context) {
+                  // Create the repository manually since we can't use ref here
+                  final apiClient = ApiClient();
+                  final remoteDataSource = ProductRemoteDataSourceImpl(
+                    apiClient,
+                  );
+                  final localDataSource = ProductLocalDataSourceImpl(prefs);
+                  final repository = ProductRepositoryImpl(
+                    remoteDataSource,
+                    localDataSource,
+                  );
+                  final getProducts = GetProducts(repository);
+                  return ProductListBloc(getProducts);
+                },
               ),
-            );
-          },
-        ),
+              BlocProvider(
+                create: (context) {
+                  final apiClient = ApiClient();
+                  final remoteDataSource = ProductRemoteDataSourceImpl(
+                    apiClient,
+                  );
+                  final localDataSource = ProductLocalDataSourceImpl(prefs);
+                  final repository = ProductRepositoryImpl(
+                    remoteDataSource,
+                    localDataSource,
+                  );
+                  final getProductDetails = GetProductDetails(repository);
+                  return ProductDetailsBloc(getProductDetails);
+                },
+              ),
+              BlocProvider(
+                create: (context) => CartBloc(CartRepositoryImpl(prefs)),
+              ),
+            ],
+            child: MaterialApp(
+              title: 'Holo Commerce',
+              theme: AppThemes.lightTheme,
+              darkTheme: AppThemes.darkTheme,
+              themeMode: themeService.themeMode,
+              initialRoute: '/splash',
+              onGenerateRoute: _generateRoute,
+            ),
+          );
+        },
       ),
     );
   }

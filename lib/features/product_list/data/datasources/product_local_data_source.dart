@@ -29,7 +29,6 @@ class ProductLocalDataSourceImpl implements ProductLocalDataSource {
           )
           .toList();
     } catch (e) {
-      print('Error loading cached products: $e');
       return [];
     }
   }
@@ -42,7 +41,6 @@ class ProductLocalDataSourceImpl implements ProductLocalDataSource {
       );
       await _prefs.setString(_productsKey, productsJson);
     } catch (e) {
-      print('Error caching products: $e');
       rethrow;
     }
   }
@@ -52,7 +50,6 @@ class ProductLocalDataSourceImpl implements ProductLocalDataSource {
     try {
       await _prefs.remove(_productsKey);
     } catch (e) {
-      print('Error clearing product cache: $e');
       rethrow;
     }
   }

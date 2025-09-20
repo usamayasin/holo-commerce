@@ -25,9 +25,7 @@ class ThemeService extends ChangeNotifier {
       final themeIndex = _prefs.getInt(_themeKey) ?? 0;
       _themeMode = ThemeMode.values[themeIndex];
       notifyListeners();
-    } catch (e) {
-      print('Error loading theme: $e');
-    }
+    } catch (e) {}
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
@@ -35,9 +33,7 @@ class ThemeService extends ChangeNotifier {
       _themeMode = mode;
       await _prefs.setInt(_themeKey, mode.index);
       notifyListeners();
-    } catch (e) {
-      print('Error saving theme: $e');
-    }
+    } catch (e) {}
   }
 
   Future<void> toggleTheme() async {
