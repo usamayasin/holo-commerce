@@ -7,8 +7,11 @@ import '../../domain/entities/product.dart';
 import '../bloc/product_list_bloc.dart';
 import '../bloc/product_list_state.dart';
 import '../../../cart/presentation/bloc/cart_bloc.dart';
+import '../../../cart/presentation/bloc/cart_state.dart';
+import '../../../cart/domain/entities/cart_item.dart';
 import '../../../../core/widgets/shimmer_loading.dart';
 import '../../../../core/widgets/floating_cart_button.dart';
+import '../../../../core/widgets/quantity_control.dart';
 import '../../../../core/theme/theme_service.dart';
 
 class ProductListScreen extends StatelessWidget {
@@ -133,12 +136,31 @@ class ProductListScreen extends StatelessWidget {
                     itemCount: state.products.length,
                     itemBuilder: (context, index) {
                       final product = state.products[index];
-                      return ProductTile(
-                        product: product,
-                        onTap:
-                            () =>
-                                _navigateToProductDetails(context, product.id),
-                        onAddToCart: () => _addToCart(context, product),
+                      return BlocBuilder<CartBloc, CartState>(
+                        builder: (context, cartState) {
+                          int quantity = 0;
+                          if (cartState is CartLoaded) {
+                            final cartItem = cartState.cartItems.firstWhere(
+                              (item) => item.product.id == product.id,
+                              orElse:
+                                  () => CartItem(product: product, quantity: 0),
+                            );
+                            quantity = cartItem.quantity;
+                          }
+
+                          return ProductTile(
+                            product: product,
+                            quantity: quantity,
+                            onTap:
+                                () => _navigateToProductDetails(
+                                  context,
+                                  product.id,
+                                ),
+                            onIncrement: () => _addToCart(context, product),
+                            onDecrement:
+                                () => _removeFromCart(context, product),
+                          );
+                        },
                       );
                     },
                   ),
@@ -162,6 +184,28 @@ class ProductListScreen extends StatelessWidget {
 
   void _addToCart(BuildContext context, Product product) {
     context.read<CartBloc>().addItem(product, 1);
+  }
+
+  void _removeFromCart(BuildContext context, Product product) {
+    // Get current cart state to check quantity
+    final cartState = context.read<CartBloc>().state;
+    if (cartState is CartLoaded) {
+      final cartItem = cartState.cartItems.firstWhere(
+        (item) => item.product.id == product.id,
+        orElse: () => CartItem(product: product, quantity: 0),
+      );
+
+      if (cartItem.quantity > 1) {
+        // Decrease quantity by 1
+        context.read<CartBloc>().updateItemQuantity(
+          product.id,
+          cartItem.quantity - 1,
+        );
+      } else {
+        // Remove item completely if quantity is 1
+        context.read<CartBloc>().removeItem(product.id);
+      }
+    }
   }
 
   Widget _buildEmptyProductsState(BuildContext context) {
@@ -230,13 +274,17 @@ class ProductTile extends StatelessWidget {
   const ProductTile({
     super.key,
     required this.product,
+    required this.quantity,
     required this.onTap,
-    required this.onAddToCart,
+    required this.onIncrement,
+    required this.onDecrement,
   });
 
   final Product product;
+  final int quantity;
   final VoidCallback onTap;
-  final VoidCallback onAddToCart;
+  final VoidCallback onIncrement;
+  final VoidCallback onDecrement;
 
   @override
   Widget build(BuildContext context) {
@@ -314,23 +362,23 @@ class ProductTile extends StatelessWidget {
               ),
               Column(
                 children: [
-                  IconButton(
-                    onPressed: onAddToCart,
-                    icon: const Icon(Icons.add_shopping_cart),
-                    style: IconButton.styleFrom(
-                      backgroundColor: Theme.of(context).colorScheme.primary,
-                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                    ),
+                  QuantityControl(
+                    quantity: quantity,
+                    onIncrement: onIncrement,
+                    onDecrement: onDecrement,
+                    isCompact: true,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Add',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Theme.of(context).colorScheme.primary,
-                      fontWeight: FontWeight.w600,
+                  if (quantity > 0) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      'In Cart',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Theme.of(context).colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ],

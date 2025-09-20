@@ -18,6 +18,7 @@ import 'features/cart/data/providers.dart';
 import 'features/cart/presentation/bloc/cart_bloc.dart';
 import 'features/cart/data/repositories/cart_repository_impl.dart';
 import 'features/cart/presentation/screens/cart_screen.dart';
+import 'features/order_success/presentation/screens/order_success_screen.dart';
 import 'core/theme/theme_service.dart';
 
 void main() async {
@@ -128,6 +129,10 @@ Route<dynamic> _generateRoute(RouteSettings settings) {
       );
     case '/cart':
       return MaterialPageRoute(builder: (context) => const CartScreen());
+    case '/order-success':
+      return MaterialPageRoute(
+        builder: (context) => const OrderSuccessScreen(),
+      );
     default:
       return MaterialPageRoute(builder: (context) => const ProductListScreen());
   }

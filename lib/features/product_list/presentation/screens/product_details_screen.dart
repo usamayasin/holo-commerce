@@ -2,14 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../core/widgets/shimmer_loading.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/widgets/quantity_control.dart';
 
 import '../../domain/entities/product.dart';
-import '../../data/providers.dart';
 import '../../../product_details/presentation/bloc/product_details_bloc.dart';
 import '../../../product_details/presentation/bloc/product_details_state.dart';
-import '../../../product_details/domain/usecases/get_product_details.dart';
 import '../../../cart/presentation/bloc/cart_bloc.dart';
+import '../../../cart/presentation/bloc/cart_state.dart';
+import '../../../cart/domain/entities/cart_item.dart';
 
 class ProductDetailsScreen extends StatelessWidget {
   const ProductDetailsScreen({super.key, required this.productId});
@@ -18,40 +18,46 @@ class ProductDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer(
-      builder: (context, ref, child) {
-        final repository = ref.watch(productRepositoryProvider);
-        return BlocProvider(
-          create:
-              (context) =>
-                  ProductDetailsBloc(GetProductDetails(repository))
-                    ..fetchProductDetails(productId),
-          child: Scaffold(
-            appBar: AppBar(
-              title: const Text('Product Details'),
-              centerTitle: true,
-              automaticallyImplyLeading: true,
-            ),
-            body: BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
-              builder: (context, state) {
-                if (state is ProductDetailsLoading) {
-                  return _buildShimmerLoading(context);
-                }
+    // Trigger product details fetch when screen loads
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<ProductDetailsBloc>().fetchProductDetails(productId);
+    });
 
-                if (state is ProductDetailsError) {
-                  return _buildErrorState(context, state);
-                }
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Product Details'),
+        centerTitle: true,
+        automaticallyImplyLeading: true,
+      ),
+      body: BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
+        builder: (context, state) {
+          if (state is ProductDetailsLoading) {
+            return _buildShimmerLoading(context);
+          }
 
-                if (state is ProductDetailsLoaded) {
-                  return _buildProductDetails(context, state.product);
-                }
+          if (state is ProductDetailsError) {
+            return _buildErrorState(context, state);
+          }
 
-                return _buildInitialState();
+          if (state is ProductDetailsLoaded) {
+            return BlocBuilder<CartBloc, CartState>(
+              builder: (context, cartState) {
+                int quantity = 0;
+                if (cartState is CartLoaded) {
+                  final cartItem = cartState.cartItems.firstWhere(
+                    (item) => item.product.id == state.product.id,
+                    orElse: () => CartItem(product: state.product, quantity: 0),
+                  );
+                  quantity = cartItem.quantity;
+                }
+                return _buildProductDetails(context, state.product, quantity);
               },
-            ),
-          ),
-        );
-      },
+            );
+          }
+
+          return _buildInitialState();
+        },
+      ),
     );
   }
 
@@ -226,7 +232,11 @@ class ProductDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildProductDetails(BuildContext context, Product product) {
+  Widget _buildProductDetails(
+    BuildContext context,
+    Product product,
+    int quantity,
+  ) {
     return CustomScrollView(
       slivers: [
         SliverAppBar(
@@ -268,6 +278,7 @@ class ProductDetailsScreen extends StatelessWidget {
               padding: const EdgeInsets.all(24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   // Category badge
                   Container(
@@ -374,26 +385,159 @@ class ProductDetailsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 32),
 
-                  // Add to Cart Button
-                  SizedBox(
-                    width: double.infinity,
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        _showAddToCartDialog(context, product);
-                      },
-                      icon: const Icon(Icons.shopping_cart),
-                      label: const Text('Add to Cart'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Theme.of(context).colorScheme.primary,
-                        foregroundColor:
-                            Theme.of(context).colorScheme.onPrimary,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                  // Add to Cart Button with Quantity Display
+                  Column(
+                    children: [
+                      if (quantity == 0) ...[
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: () => _addToCart(context, product),
+                            icon: const Icon(Icons.shopping_cart),
+                            label: const Text('Add to Cart'),
+                            style: FilledButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                                vertical: 16,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
                         ),
-                        elevation: 2,
-                      ),
-                    ),
+                      ] else ...[
+                        // Quantity Controls
+                        Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.surface,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.outline.withOpacity(0.2),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.shadow.withOpacity(0.1),
+                                blurRadius: 8,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        'In Your Cart',
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.titleMedium?.copyWith(
+                                          fontWeight: FontWeight.w600,
+                                          color:
+                                              Theme.of(
+                                                context,
+                                              ).colorScheme.onSurface,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Flexible(
+                                        child: Text(
+                                          '${product.title}',
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.bodyMedium?.copyWith(
+                                            color:
+                                                Theme.of(
+                                                  context,
+                                                ).colorScheme.onSurfaceVariant,
+                                          ),
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 6,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          Theme.of(
+                                            context,
+                                          ).colorScheme.primaryContainer,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Text(
+                                      'Qty: $quantity',
+                                      style: TextStyle(
+                                        color:
+                                            Theme.of(
+                                              context,
+                                            ).colorScheme.onPrimaryContainer,
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              // Professional Quantity Controls
+                              Center(
+                                child: QuantityControl(
+                                  quantity: quantity,
+                                  onIncrement:
+                                      () => _addToCart(context, product),
+                                  onDecrement:
+                                      () => _removeFromCart(context, product),
+                                  isCompact: false,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        // Go to Cart Button
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: () => _navigateToCart(context),
+                            icon: const Icon(Icons.shopping_cart, size: 20),
+                            label: const Text(
+                              'Go to Cart',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            style: FilledButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                                vertical: 16,
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                   const SizedBox(height: 16),
                 ],
@@ -409,26 +553,33 @@ class ProductDetailsScreen extends StatelessWidget {
     return const Scaffold(body: Center(child: Text('Loading...')));
   }
 
-  void _showAddToCartDialog(BuildContext context, Product product) {
-    // Add item to cart
+  void _addToCart(BuildContext context, Product product) {
     context.read<CartBloc>().addItem(product, 1);
+  }
 
-    showDialog(
-      context: context,
-      builder:
-          (context) => AlertDialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            title: const Text('Added to Cart'),
-            content: Text('${product.title} has been added to your cart!'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: const Text('OK'),
-              ),
-            ],
-          ),
-    );
+  void _removeFromCart(BuildContext context, Product product) {
+    // Get current cart state to check quantity
+    final cartState = context.read<CartBloc>().state;
+    if (cartState is CartLoaded) {
+      final cartItem = cartState.cartItems.firstWhere(
+        (item) => item.product.id == product.id,
+        orElse: () => CartItem(product: product, quantity: 0),
+      );
+
+      if (cartItem.quantity > 1) {
+        // Decrease quantity by 1
+        context.read<CartBloc>().updateItemQuantity(
+          product.id,
+          cartItem.quantity - 1,
+        );
+      } else {
+        // Remove item completely if quantity is 1
+        context.read<CartBloc>().removeItem(product.id);
+      }
+    }
+  }
+
+  void _navigateToCart(BuildContext context) {
+    Navigator.of(context).pushNamed('/cart');
   }
 }

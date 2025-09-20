@@ -18,9 +18,11 @@ class ShimmerLoading extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Shimmer.fromColors(
-      baseColor: baseColor ?? (isDark ? Colors.grey[800]! : Colors.grey[300]!),
+      baseColor:
+          baseColor ?? (isDark ? Colors.grey.shade800 : Colors.grey.shade300),
       highlightColor:
-          highlightColor ?? (isDark ? Colors.grey[700]! : Colors.grey[100]!),
+          highlightColor ??
+          (isDark ? Colors.grey.shade700 : Colors.grey.shade100),
       child: child,
     );
   }

@@ -504,9 +504,15 @@ class CartScreen extends StatelessWidget {
             ),
             actions: [
               TextButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
                 onPressed: () {
                   Navigator.of(context).pop();
                   context.read<CartBloc>().clearCart();
+                  // Navigate to order success screen
+                  Navigator.of(context).pushReplacementNamed('/order-success');
                 },
                 child: const Text('Complete Order'),
               ),

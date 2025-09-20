@@ -1,4 +1,3 @@
-import '../../../../core/errors/failure.dart';
 import '../../../../core/errors/network_exceptions.dart';
 import '../../../../core/network/api_client.dart';
 import '../models/product_model.dart';
